@@ -1,8 +1,7 @@
-# Job Portal API
+# Job Portal Application
 
-A clean, layered Spring Boot REST API for managing company data in a job portal domain.
-This project demonstrates how to build a maintainable backend from the ground up using
-Java 21, Spring Boot, Spring Web, Spring Data JPA, and MySQL.
+A job portal application with a React frontend and a layered Spring Boot REST API.
+The backend uses Java 21, Spring Boot, Spring Web, Spring Data JPA, and MySQL.
 
 The codebase follows a practical separation of responsibilities:
 
@@ -19,6 +18,7 @@ introduced.
 - Exposes a REST endpoint for retrieving companies.
 - Persists company records in MySQL through Spring Data JPA.
 - Automatically maps the `Company` entity to a relational database table.
+- Includes the React/Vite UI in `job-portal-ui/`.
 - Uses constructor-based dependency injection.
 - Uses Maven for reproducible builds and dependency management.
 
@@ -62,10 +62,12 @@ Example response:
 ```text
 src/main/java/com/easybytes/section7/
 ├── controller/   # REST API endpoints
+├── config/        # Web configuration, including CORS
 ├── entity/       # JPA persistence models
 ├── repository/   # Database access through Spring Data
 ├── service/      # Application and business logic
 └── JobPortalApplication.java
+job-portal-ui/    # React/Vite frontend
 ```
 
 ## Run locally
@@ -75,6 +77,7 @@ src/main/java/com/easybytes/section7/
 - Java 21+
 - Maven 3.9+
 - MySQL 8+
+- Node.js 20+ and npm
 
 Create the database before starting the application:
 
@@ -109,6 +112,19 @@ You can also build the project with:
 ```bash
 mvn clean package
 ```
+
+### Start the UI
+
+In a separate terminal, install the frontend dependencies and start Vite:
+
+```bash
+cd job-portal-ui
+npm install
+npm run dev
+```
+
+Open the UI at `http://localhost:5173`. It calls the backend at
+`http://localhost:8080/api`; the backend CORS configuration allows this local UI origin.
 
 ## Database configuration
 
