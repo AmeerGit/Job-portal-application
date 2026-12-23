@@ -1,4 +1,10 @@
 package com.easybytes.section7.dto;
 
-public class ContactRequestDto {
+public record ContactRequestDto(
+        String name,
+        String email,
+        String subject,
+        String message,
+        String userType
+) {
 }
