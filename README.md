@@ -1,121 +1,137 @@
 # Job Portal Application
 
-A job portal application with a React frontend and a layered Spring Boot REST API.
-The backend uses Java 21, Spring Boot, Spring Web, Spring Data JPA, and MySQL.
+A full-stack job portal built with a React frontend and a Java/Spring Boot backend. The project demonstrates a layered REST API, relational persistence with MySQL and Hibernate, and a responsive user interface integrated with the company directory endpoint.
 
-The codebase follows a practical separation of responsibilities:
+## Application overview
+
+The application is organized as a small full-stack system:
 
 ```text
-Controller  ->  Service  ->  Repository  ->  MySQL
+React UI (Vite)
+      │ HTTP / JSON
+      ▼
+Spring Web REST controller
+      │
+      ▼
+Service layer
+      │
+      ▼
+Spring Data JPA / Hibernate
+      │
+      ▼
+MySQL
 ```
 
-That structure keeps HTTP concerns, business logic, and persistence concerns independent,
-making the application easier to test, extend, and maintain as new job-portal features are
-introduced.
+The backend keeps HTTP handling, application logic, and data access in separate layers. Company data is mapped from the JPA entity to a response DTO before it is returned by the API.
 
-## Current functionality
+## User interface
 
-- Exposes a REST endpoint for retrieving companies.
-- Persists company records in MySQL through Spring Data JPA.
-- Automatically maps the `Company` entity to a relational database table.
-- Includes the React/Vite UI in `job-portal-ui/`.
-- Uses constructor-based dependency injection.
-- Uses Maven for reproducible builds and dependency management.
+The React application is in [`job-portal-ui/`](./job-portal-ui/). It provides a responsive job-portal experience with:
 
-## API
+- Company directory, search and filters, and company detail pages.
+- Job browsing and job detail pages.
+- Sign-in, registration, profile, saved-job, and applied-job screens.
+- Employer and administration workflows, including job and company management screens.
+- Shared navigation, client-side route guards, theme support, and reusable UI components. Route guards improve the interface experience; authorization must be enforced by the backend.
 
-### Get all companies
-
-```http
-GET /api/companies
-```
-
-Example request:
-
-```bash
-curl http://localhost:8080/api/companies
-```
-
-Example response:
-
-```json
-[
-  {
-    "id": 1,
-    "name": "Google",
-    "description": "Technology company"
-  }
-]
-```
+The company directory loads its data from the backend. The backend currently implements `GET /api/companies`; the other screens and workflows require their corresponding backend endpoints to be implemented before they can operate end to end.
 
 ## Technology stack
 
-- Java 21
-- Spring Boot 4
-- Spring Web
-- Spring Data JPA / Hibernate
-- MySQL
-- Maven
+### Backend
+
+- **Java 21**
+- **Spring Boot 4**
+- **Spring Web** for REST endpoints
+- **Spring Data JPA** and **Hibernate ORM** for persistence
+- **MySQL** for relational storage
+- **Maven** for dependency management and builds
+- **Spring Boot Test** for backend test support
+
+### Frontend
+
+- **React 19** and **JavaScript (ES modules)**
+- **Vite 7** for development and production builds
+- **React Router** for client-side routing
+- **Tailwind CSS 4** for styling
+- **Axios** for HTTP communication
+- **React Context** for shared authentication, company, job, and theme state
+- **ESLint** for static analysis
+
+## Backend API
+
+### Retrieve companies
+
+```http
+GET /api/companies
+Accept: application/vnd.eazyapp+json;v=1.0
+```
+
+Example:
+
+```bash
+curl -H 'Accept: application/vnd.eazyapp+json;v=1.0' \
+  http://localhost:8080/api/companies
+```
+
+The endpoint returns company records as JSON. The frontend maps the response into the view model used by the company directory.
 
 ## Project structure
 
 ```text
-src/main/java/com/easybytes/section7/
-├── controller/   # REST API endpoints
-├── config/        # Web configuration, including CORS
-├── entity/       # JPA persistence models
-├── repository/   # Database access through Spring Data
-├── service/      # Application and business logic
-└── JobPortalApplication.java
-job-portal-ui/    # React/Vite frontend
+.
+├── src/main/java/com/easybytes/section7/
+│   ├── config/       # Web and CORS configuration
+│   ├── controller/   # REST API transport layer
+│   ├── dto/          # API response models
+│   ├── entity/       # JPA persistence models
+│   ├── repository/   # Spring Data repositories
+│   ├── service/      # Application logic
+│   └── JobPortalApplication.java
+├── src/main/resources/
+│   └── application.properties
+└── job-portal-ui/
+    ├── src/
+    │   ├── components/
+    │   ├── config/
+    │   ├── context/
+    │   ├── contexts/
+    │   ├── pages/
+    │   └── services/
+    ├── package.json
+    └── vite.config.js
 ```
 
 ## Run locally
 
 ### Prerequisites
 
-- Java 21+
-- Maven 3.9+
-- MySQL 8+
-- Node.js 20+ and npm
+- Java 21 or later
+- Maven 3.9 or later
+- MySQL 8 or later
+- Node.js 20 or later and npm
 
-Create the database before starting the application:
+Create the database:
 
 ```sql
 CREATE DATABASE jobapplicationdb;
 ```
 
-The current local configuration expects:
+Configure the database connection in `src/main/resources/application.properties` for your local MySQL instance. Do not use local development credentials in a deployed environment.
 
-```text
-Host: localhost
-Port: 3306
-Database: jobapplicationdb
-Username: root
-Password: root
-```
+### Start the backend
 
-Start the application:
+From the repository root:
 
 ```bash
 mvn spring-boot:run
 ```
 
-The API is available at:
+The backend listens at `http://localhost:8080`.
 
-```text
-http://localhost:8080
-```
+### Start the frontend
 
-You can also build the project with:
-
-```bash
-mvn clean package
-```
-
-### Start the UI
-
-In a separate terminal, install the frontend dependencies and start Vite:
+In a second terminal:
 
 ```bash
 cd job-portal-ui
@@ -123,27 +139,32 @@ npm install
 npm run dev
 ```
 
-Open the UI at `http://localhost:5173`. It calls the backend at
-`http://localhost:8080/api`; the backend CORS configuration allows this local UI origin.
+Open `http://localhost:5173`. The backend CORS configuration allows this local development origin.
 
-## Database configuration
+### Build and test
 
-Database settings are stored in `src/main/resources/application.properties`.
-For production deployments, credentials should be supplied through environment variables
-or a secrets manager rather than committed to source control.
+Backend:
 
-## Roadmap
+```bash
+mvn test
+mvn package
+```
 
-- Add company create, update, and delete endpoints.
-- Add job and application entities with relationships.
-- Add request validation and consistent error handling.
-- Add unit and integration test coverage.
-- Add API documentation with OpenAPI/Swagger.
-- Add Docker Compose and CI/CD automation.
+Frontend:
 
-## Why this project
+```bash
+cd job-portal-ui
+npm run build
+npm run lint
+```
 
-This repository is a focused example of backend engineering fundamentals: clear layering,
-dependency injection, ORM-based persistence, RESTful API design, and an incremental path
-toward production readiness. It is intentionally structured so additional domain features
-can be added without tightly coupling the web, service, and database layers.
+## Engineering roadmap
+
+The current implementation is intentionally incremental. Potential next steps include:
+
+- Add validation, consistent API error responses, and tests for controller, service, and persistence behavior.
+- Expand the domain model and REST API for jobs, applications, and user workflows.
+- Add authentication and authorization enforced by the backend.
+- Externalize database configuration and apply schema migrations.
+- Add API documentation and a repeatable local environment with containers.
+- Add CI checks for backend tests and frontend lint/build.
